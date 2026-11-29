@@ -31,7 +31,7 @@ def events_jsonld():
         if s.get('city'): addr["addressLocality"] = s['city'].split(',')[0].strip()
         if s.get('address'): addr["streetAddress"] = s['address'].split(',')[0].strip()
         out.append({"@context":"https://schema.org","@type":"MusicEvent","name":f"3rd Power Family Soul live at {s['venue']}",
-            "description":"Live funk, soul, R&B, jazz, rock and disco dance band.",
+            "description":"Live funk, jazz, R&B and rock 'n' roll dance band with a whole lot of soul.",
             "startDate":st.isoformat(),"endDate":en.isoformat(),
             "eventStatus":"https://schema.org/EventScheduled","eventAttendanceMode":"https://schema.org/OfflineEventAttendanceMode",
             "location":{"@type":"Place","name":s['venue'],"address":addr},

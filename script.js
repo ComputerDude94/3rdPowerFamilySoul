@@ -128,12 +128,12 @@
   $("community-list").innerHTML = B.community.map((c) => `<li><span>${esc(c)}</span></li>`).join("");
 
   // ---- members, faq, contact
-  $("members").innerHTML = B.members.map((m, i) => `<li class="reveal d${i % 4}"><button type="button" class="member" data-i="${i}" aria-haspopup="dialog"><span class="avatar" aria-hidden="true">${esc(m.name.trim()[0])}</span><b>${esc(m.name)}</b>${m.nick ? `<span class="nick">“${esc(m.nick)}”</span>` : ""}<span class="role">${esc(m.role)}</span>${m.bio ? `<span class="more">View bio</span>` : ""}</button></li>`).join("");
+  $("members").innerHTML = B.members.map((m, i) => `<li class="reveal d${i % 4}"><button type="button" class="member" data-i="${i}" aria-haspopup="dialog"><span class="avatar${m.photo ? " photo" : ""}" aria-hidden="true">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" width="160" height="160">` : esc(m.name.trim()[0])}</span><b>${esc(m.name)}</b>${m.nick ? `<span class="nick">“${esc(m.nick)}”</span>` : ""}<span class="role">${esc(m.role)}</span>${m.bio ? `<span class="more">View bio</span>` : ""}</button></li>`).join("");
   const mm = $("member-modal"); let mmFocus = null;
   const closeMm = () => { mm.hidden = true; document.body.classList.remove("modal-open"); if (mmFocus) mmFocus.focus(); };
   $("members").addEventListener("click", (e) => {
     const b = e.target.closest(".member"); if (!b) return; const m = B.members[+b.dataset.i]; if (!m.bio) return;
-    mmFocus = b; $("mm-av").textContent = m.name.trim()[0]; $("mm-name").textContent = m.name;
+    mmFocus = b; $("mm-av").className = "avatar" + (m.photo ? " photo big" : ""); $("mm-av").innerHTML = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name.trim()[0]); $("mm-name").textContent = m.name;
     $("mm-nick").textContent = m.nick ? `“${m.nick}”` : ""; $("mm-nick").hidden = !m.nick;
     $("mm-role").textContent = m.role; $("mm-bio").textContent = m.bio;
     $("mm-quote").textContent = m.quote ? `“${m.quote}”` : ""; $("mm-quote").hidden = !m.quote;
