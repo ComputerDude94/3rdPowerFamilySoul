@@ -40,7 +40,7 @@ window.BAND = {
     { name: "Derrick Wright", nick: "Biszbeatz", role: "Drums", photo: "images/headshot-derrick.jpg",
       bio: "BiszBeatz is definitely “on the one,” bringing that feel-good flavor that only lives deep in the pocket. It's not an exact science, but when it happens, everyone knows it. Teaming up with his bassist and choosing his moments, he gives the music a magical new groove — sustaining, inspiring and downright funky. His roots began in the Church of God in Christ (COGIC), where there was no shortage of talent, and he was greatly influenced by greats like Billy Cobham and Buddy Rich.",
       quote: "" },
-    { name: "Bill Leporte", nick: "Dollar", role: "Keyboards", photo: "images/headshot-bill.jpg",
+    { name: "Bill Leporte", nick: "Dollar", role: "Keyboards", photo: "", video: "YeJzHs0a6GE",
       bio: "“Dollar Bill” is charismatic and energetic — a New York native with what it takes to rock the house.",
       quote: "" }
   ],
@@ -48,17 +48,21 @@ window.BAND = {
   songs: ["Shining Star","September","Celebration","Get Down On It","Ladies Night","Rock Steady","Good Times / Rapper's Delight","Angel","Clean Up Woman","Tonight Is the Night","Boogie Oogie Oogie","Use Me","I Know You Got Soul","What You Won't Do for Love","Disco Jazz","Got to Be Real","Freak Out","I'll Be Around","Easy","Brick House","I'm Coming Out","Bad Girls","Shame","My Girl","Just My Imagination","Can't Get Next to You","Shake","Outstanding","Funky Sensation","Always and Forever","Do Your Thang","The Big Payback","Soul Power / Sex Machine","Mr. Big Stuff","Golden","Somebody Else's Guy","A Real Mother for Ya","Get Down Tonight","Love Calls","Valerie","Inner City Blues","What's Going On","Ascension","Ain't No Stoppin' Us Now","Workin' Day and Night","Mary Jane","Miss You","Car Wash","Sweet Thing","Superstition","Just Be Thankful","I Can't Go for That"],
   songsNote: "3rd Power Family Soul does not own the rights to these songs.",
   // Community — shown in the "In Our Community" section.
-  community: ["AMVETS", "American Legion", "City of Lancaster", "Stoner Grille", "Marion Court", "Private parties and celebrations"],
+  community: [
+    { title: "Venues", items: ["Stoner Grille", "Marion Court"] },
+    { title: "Organizations", items: ["City of Lancaster", "AMVETS", "American Legion"] },
+    { title: "Events", items: ["Private parties and events"] }
+  ],
   // VIDEOS: paste the 11-character YouTube ID (the part after youtu.be/). Add up to 3.
   videos: [
-    { id: "YeJzHs0a6GE", title: "Clean Up Woman" }
+    { id: "QvDGFPohmMw", title: "Clean Up Woman" }
   ],
   story: "3rd Power Family Soul was founded by bassist Mike Smith and brings together five musicians with one goal: get everybody on their feet. Diane Yates leads on vocals, Efrem Yates is on guitar, Bill Leporte is on keys and Derrick Wright keeps the groove on drums. Come say hello between sets — we love meeting the crowd.",
   signoff: "Diane, Efrem, Mike, Bill & Derrick",
   groupPhoto: "",
   photos: [
     { src: "images/band-wall.jpg", alt: "The five members of 3rd Power Family Soul posing together against a stone wall", w: 493, h: 405 },
-    { src: "images/band-walking-maroon.jpg", alt: "3rd Power Family Soul walking toward the camera on a rooftop", w: 1094, h: 730 }
+    { src: "images/band-walking.jpg", alt: "3rd Power Family Soul walking toward the camera on a rooftop", w: 547, h: 365 }
   ],
   // SHOWS: date YYYY-MM-DD, start/end 24h, time = text shown, address optional (used for Directions).
   showLimit: 5, // how many upcoming shows to list before "Show all" (the calendar always shows every date)

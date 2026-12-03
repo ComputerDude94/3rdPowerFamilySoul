@@ -125,20 +125,25 @@
   sm.onclick = () => { sm.dataset.open = sm.dataset.open ? "" : "1"; sm.textContent = sm.dataset.open ? "Show fewer songs" : "Show all songs"; drawSongs($("song-search").value); };
   $("song-search").addEventListener("input", (e) => drawSongs(e.target.value));
   $("songs-note").textContent = B.songsNote; drawSongs("");
-  $("community-list").innerHTML = B.community.map((c) => `<li><span>${esc(c)}</span></li>`).join("");
+  $("community-list").innerHTML = B.community.map((g, i) => `<div class="cgroup reveal d${i}"><h3>${esc(g.title)}</h3><ul>${g.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
 
   // ---- members, faq, contact
-  $("members").innerHTML = B.members.map((m, i) => `<li class="reveal d${i % 4}"><button type="button" class="member" data-i="${i}" aria-haspopup="dialog"><span class="avatar${m.photo ? " photo" : ""}" aria-hidden="true">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" width="160" height="160">` : esc(m.name.trim()[0])}</span><b>${esc(m.name)}</b>${m.nick ? `<span class="nick">“${esc(m.nick)}”</span>` : ""}<span class="role">${esc(m.role)}</span>${m.bio ? `<span class="more">View bio</span>` : ""}</button></li>`).join("");
+  $("members").innerHTML = B.members.map((m, i) => `<li class="reveal d${i % 4}"><button type="button" class="member" data-i="${i}" aria-haspopup="dialog"><span class="avatar${m.photo || m.video ? " photo" : ""}${m.video ? " vid" : ""}" aria-hidden="true">${m.video ? `<img src="https://i.ytimg.com/vi/${esc(m.video)}/mqdefault.jpg" alt="" width="320" height="180"><i class="pbadge"></i>` : m.photo ? `<img src="${esc(m.photo)}" alt="" width="256" height="256">` : esc(m.name.trim()[0])}</span><b>${esc(m.name)}</b>${m.nick ? `<span class="nick">“${esc(m.nick)}”</span>` : ""}<span class="role">${esc(m.role)}</span>${m.bio ? `<span class="more">${m.video ? "Watch &amp; bio" : "View bio"}</span>` : ""}</button></li>`).join("");
   const mm = $("member-modal"); let mmFocus = null;
-  const closeMm = () => { mm.hidden = true; document.body.classList.remove("modal-open"); if (mmFocus) mmFocus.focus(); };
+  const closeMm = () => { mm.hidden = true; $("mm-media").innerHTML = ""; document.body.classList.remove("modal-open"); if (mmFocus) mmFocus.focus(); };
   $("members").addEventListener("click", (e) => {
     const b = e.target.closest(".member"); if (!b) return; const m = B.members[+b.dataset.i]; if (!m.bio) return;
-    mmFocus = b; $("mm-av").className = "avatar" + (m.photo ? " photo big" : ""); $("mm-av").innerHTML = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name.trim()[0]); $("mm-name").textContent = m.name;
+    mmFocus = b; $("mm-av").className = "avatar" + (m.photo ? " photo big" : ""); $("mm-av").innerHTML = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name.trim()[0]);
+    $("mm-av").hidden = !!m.video; const mmed = $("mm-media"); mmed.hidden = !m.video;
+    mmed.innerHTML = m.video ? `<button type="button" class="vbtn" data-id="${esc(m.video)}" aria-label="Play video: ${esc(m.name)}"><img src="https://i.ytimg.com/vi/${esc(m.video)}/mqdefault.jpg" alt="" width="320" height="180"><span class="play"></span></button>` : ""; $("mm-name").textContent = m.name;
     $("mm-nick").textContent = m.nick ? `“${m.nick}”` : ""; $("mm-nick").hidden = !m.nick;
     $("mm-role").textContent = m.role; $("mm-bio").textContent = m.bio;
     $("mm-quote").textContent = m.quote ? `“${m.quote}”` : ""; $("mm-quote").hidden = !m.quote;
     mm.hidden = false; document.body.classList.add("modal-open"); mm.querySelector(".modal-x").focus();
   });
+  $("mm-media").addEventListener("click", (e) => { const b = e.target.closest(".vbtn"); if (!b) return;
+    b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&rel=0&modestbranding=1" title="Band video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; });
+  document.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".avatar.vid, .mm-media")) e.target.remove(); }, true);
   mm.addEventListener("click", (e) => { if (e.target === mm || e.target.closest(".modal-x")) closeMm(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mm.hidden) closeMm(); });
   $("faq-list").innerHTML = B.faq.map((f) => `<details class="reveal"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");
