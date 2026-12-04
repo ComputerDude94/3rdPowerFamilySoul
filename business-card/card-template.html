@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>3rd Power Family Soul — business card</title>
+<style>
+@font-face{font-family:"Cormorant Garamond";font-weight:600;src:url(fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-weight:700;src:url(fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;src:url(fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;src:url(fonts/inter-latin-600-normal.woff2) format("woff2")}
+/* Card = 3.5 x 2 in trim + 0.125 in bleed each side = 3.75 x 2.25 in  (1 in = 96 css px) */
+@page{size:3.75in 2.25in;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#222}
+body{display:flex;flex-direction:column;gap:20px;align-items:center;padding:20px}
+.card{position:relative;width:360px;height:216px;overflow:hidden;background:#0b0c10;color:#f3ede2;font-family:Inter,system-ui,sans-serif;flex:none;page-break-after:always;break-after:page}
+@media print{html,body{background:none}body{display:block;padding:0}.card{margin:0}}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 90% at 12% 0%,#33283f 0,transparent 62%),radial-gradient(ellipse 60% 80% at 100% 100%,#c9a85c38 0,transparent 62%),#0b0c10}
+.frame{position:absolute;inset:24px;border:.6px solid rgba(201,168,92,.7);z-index:3;pointer-events:none}
+.frame i{position:absolute;width:5px;height:5px;background:#c9a85c;transform:rotate(45deg)}
+.frame i:nth-child(1){left:-3px;top:-3px}.frame i:nth-child(2){right:-3px;top:-3px}.frame i:nth-child(3){left:-3px;bottom:-3px}.frame i:nth-child(4){right:-3px;bottom:-3px}
+.window{position:absolute;inset:24px;overflow:hidden}
+/* FRONT */
+.record{position:absolute;width:214px;height:214px;right:-74px;top:-20px;border-radius:50%;background:repeating-radial-gradient(circle,#0c0c0f 0 1.2px,#18181d 1.2px 2.4px);box-shadow:0 0 0 .8px rgba(201,168,92,.35),0 0 26px rgba(201,168,92,.22),0 10px 30px #000a}
+.record::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent,#ffffff18,transparent 28%,transparent 52%,#ffffff12,transparent 80%)}
+.label{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:#c9a85c;box-shadow:inset 0 0 0 1px #14110a22;color:#14110a;display:grid;place-content:center;text-align:center;z-index:2}
+.label b{font:700 17px/1 "Cormorant Garamond",serif;display:block}.label span{font:600 4.6px/1 Inter;letter-spacing:.3em;display:block;margin-top:3px}
+.f-text{position:absolute;left:21px;top:0;bottom:0;width:190px;padding:0 0 0 0;z-index:2}
+.eyebrow{font:600 5.6px/1 Inter;letter-spacing:.3em;text-transform:uppercase;color:#c9a85c}
+.name{font:700 30px/.94 "Cormorant Garamond",serif;letter-spacing:.2px;margin:7px 0 0}
+.name em{color:#c9a85c;font-style:normal}
+.rule{width:28px;height:.8px;background:#c9a85c;margin:9px 0 7px}
+.tag{font:500 6.4px/1.55 Inter;color:rgba(243,237,226,.8)}
+.city{position:absolute;left:21px;bottom:12px;font:600 5px/1 Inter;letter-spacing:.32em;text-transform:uppercase;color:#c9a85c}
+/* BACK */
+.b-left{position:absolute;left:21px;top:0;bottom:0;width:215px;z-index:2}
+.wordmark{font:700 14px/1 "Cormorant Garamond",serif;letter-spacing:.3px}.wordmark em{color:#c9a85c;font-style:normal}
+.who{margin-top:13px;font:600 7px/1 Inter;letter-spacing:.2em;text-transform:uppercase}
+.role{margin-top:4px;font:500 5.2px/1 Inter;letter-spacing:.28em;text-transform:uppercase;color:#c9a85c}
+.line{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+.line small{width:25px;flex:none;font:600 4.6px/1 Inter;letter-spacing:.22em;text-transform:uppercase;color:#c9a85c}
+.phone{font:600 12px/1 Inter;letter-spacing:.2px}
+.mail,.web{font:500 7.4px/1 Inter;letter-spacing:.1px;color:#f3ede2}
+.qr{position:absolute;right:21px;top:23px;width:88px;text-align:center;z-index:2}
+.qrbox{background:#f3ede2;border-radius:4px;padding:5px;width:88px;height:88px;box-shadow:0 0 0 .8px #c9a85c}
+.qrbox svg{width:100%;height:100%;display:block}
+.qr small{display:block;margin-top:5px;font:600 4.8px/1 Inter;letter-spacing:.28em;text-transform:uppercase;color:#c9a85c}
+.hr{position:absolute;left:21px;right:21px;bottom:23px;height:.6px;background:rgba(201,168,92,.4);z-index:2}
+.party{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 5.2px/1 Inter;letter-spacing:.34em;text-transform:uppercase;color:#c9a85c;z-index:2}
+</style></head><body>
+
+<!-- FRONT -->
+<section class="card" id="front">
+  <div class="bg"></div>
+  <div class="window"><div class="record"><div class="label"><b>3rd</b><span>POWER</span></div></div></div>
+  <div class="window"><div class="f-text" style="top:25px">
+    <div class="eyebrow">The Ultimate Dance Band</div>
+    <div class="name">3rd Power<br><em>Family Soul</em></div>
+    <div class="rule"></div>
+    <div class="tag">Funk, jazz, R&amp;B, rock 'n' roll<br>with a whole lot of Soul.</div>
+  </div><div class="city" style="left:21px;bottom:9px">Lancaster, PA</div></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+</section>
+
+<!-- BACK -->
+<section class="card" id="back">
+  <div class="bg"></div>
+  <div class="window">
+    <div class="b-left" style="left:21px;top:20px">
+      <div class="wordmark">3rd Power <em>Family Soul</em></div>
+      <div class="who" style="margin-top:17px">%%NAME%%</div>
+      <div class="role">%%ROLE%%</div>
+      <div class="line" style="margin-top:15px"><small>Book</small><span class="phone">%%PHONE%%</span></div>
+      <div class="line"><small>Email</small><span class="mail">%%EMAIL%%</span></div>
+      <div class="line"><small>Web</small><span class="web">%%WEB%%</span></div>
+    </div>
+    <div class="qr" style="right:21px;top:22px"><div class="qrbox">%%QR%%</div><small>Scan to book</small></div>
+    <div class="hr"></div><div class="party" style="bottom:9px">Let's get the party started</div>
+  </div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+</section>
+</body></html>
