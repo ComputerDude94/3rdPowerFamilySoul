@@ -75,4 +75,36 @@ if(f.e&&r.headers.get("if-none-match")===f.e)return new Response(null,{status:30
 const body=f.x?Uint8Array.from(atob(f.b),c=>c.charCodeAt(0)):f.b;
 return new Response(body,{headers:h})}};'''
 for n in ('worker.js','worker.mjs'): open(os.path.join(OUT,n),'w').write(worker)
+
+# ---- NETLIFY: static output folder (dist/) with _headers and 404.html (same rules the Worker applied)
+import shutil
+DIST=os.path.join(ROOT,'dist'); shutil.rmtree(DIST,ignore_errors=True); os.makedirs(DIST)
+for p,f in m.items():
+    path=os.path.join(DIST,p.lstrip('/')); os.makedirs(os.path.dirname(path),exist_ok=True)
+    open(path,'wb').write(base64.b64decode(f['b']) if f.get('x') else f['b'].encode('utf-8'))
+open(os.path.join(DIST,'404.html'),'w',encoding='utf-8').write(nf)
+CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://i.ytimg.com; frame-src https://www.youtube-nocookie.com; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+open(os.path.join(DIST,'_headers'),'w').write(f'''/*
+  Content-Security-Policy: {CSP}
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+/script.js
+  Cache-Control: public, max-age=31536000, immutable
+/data.js
+  Cache-Control: public, max-age=31536000, immutable
+/images/*
+  Cache-Control: public, max-age=86400
+/robots.txt
+  Cache-Control: public, max-age=3600
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+''')
+print('NETLIFY dist/ written:',sum(len(fs) for _,_,fs in os.walk(DIST)),'files')
 print('built', 'with snapshot' if snap else 'no snapshot', '| events:', len(events_jsonld()), '| version', ver)
