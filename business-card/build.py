@@ -6,7 +6,7 @@ CONFIG=dict(
   NAME="Efrem Yates", ROLE="Project Coordinator",
   PHONE="(717) 598-5441", EMAIL="eyates717@comcast.net",
   WEB="3rdpowersoul.com",                                   # <- text printed on the card; confirm before printing
-  QR_URL="https://3rd-power-family-soul.netlify.app/",   # <- what the QR code opens
+  QR_URL="https://3rdpowersoul.com/",   # <- what the QR code opens
 )
 qr=segno.make(CONFIG["QR_URL"],error="m",boost_error=False)
 m=[list(r) for r in qr.matrix]; n=len(m); q=1   # 1-module margin inside the ivory panel

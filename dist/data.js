@@ -61,8 +61,7 @@ window.BAND = {
   signoff: "Diane, Efrem, Mike, Bill & Derrick",
   groupPhoto: "",
   photos: [
-    { src: "images/band-wall.jpg", alt: "The five members of 3rd Power Family Soul posing together against a stone wall", w: 493, h: 405 },
-    { src: "images/band-walking.jpg", alt: "3rd Power Family Soul walking toward the camera on a rooftop", w: 547, h: 365 }
+    { src: "images/band-walking-enhanced.jpg", alt: "3rd Power Family Soul walking toward the camera on a rooftop", w: 1094, h: 730 }
   ],
   // SHOWS: date YYYY-MM-DD, start/end 24h, time = text shown, address optional (used for Directions).
   showLimit: 5, // how many upcoming shows to list before "Show all" (the calendar always shows every date)

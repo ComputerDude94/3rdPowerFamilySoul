@@ -355,3 +355,16 @@ main:focus{outline:none}
 .gallery.few figure{flex:0 0 auto;height:21rem;margin:0}
 .gallery.few img{height:100%;width:auto;max-width:100%;aspect-ratio:auto !important;object-fit:cover;border-radius:6px}
 @media(max-width:720px){.gallery.few figure{height:auto;width:100%}.gallery.few img{width:100%;height:auto}}
+
+/* hero: real band photo */
+.hero-photo{display:block}
+.hero-photo figure{position:relative;margin:0 auto;max-width:34rem}
+.hero-photo figure::before{content:"";position:absolute;inset:0;transform:translate(14px,14px);border:1px solid var(--gold);border-radius:6px;opacity:.7;z-index:0}
+.hero-photo img{position:relative;z-index:1;display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 30px 70px #000b,0 0 80px #c9a85c26}
+/* photos section: single wide photo */
+.gallery.few figure{height:auto;width:min(100%,44rem)}
+.gallery.few img{width:100%;height:auto}
+@media(max-width:860px){.hero-photo figure{max-width:26rem}.hero-photo figure::before{transform:translate(8px,8px)}}
+
+.hero-photo figure{aspect-ratio:986/810;width:100%;background:#14161c;border-radius:6px}
+.hero-photo img{height:100%;object-fit:cover}
