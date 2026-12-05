@@ -60,9 +60,7 @@ window.BAND = {
   story: "3rd Power Family Soul was founded by bassist Mike Smith and brings together five musicians with one goal: get everybody on their feet. Diane Yates leads on vocals, Efrem Yates is on guitar, Bill Leporte is on keys and Derrick Wright keeps the groove on drums. Come say hello between sets — we love meeting the crowd.",
   signoff: "Diane, Efrem, Mike, Bill & Derrick",
   groupPhoto: "",
-  photos: [
-    { src: "images/band-walking-enhanced.jpg", alt: "3rd Power Family Soul walking toward the camera on a rooftop", w: 1094, h: 730 }
-  ],
+  photos: [],   // the walking photo now sits in The Band section (index.html); add photos here only to bring back a separate Photos gallery
   // SHOWS: date YYYY-MM-DD, start/end 24h, time = text shown, address optional (used for Directions).
   showLimit: 5, // how many upcoming shows to list before "Show all" (the calendar always shows every date)
   shows: [

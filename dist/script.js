@@ -143,7 +143,7 @@
   });
   $("mm-media").addEventListener("click", (e) => { const b = e.target.closest(".vbtn"); if (!b) return;
     b.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.id}?autoplay=1&rel=0&modestbranding=1" title="Band video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`; });
-  document.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".avatar.vid, .mm-media")) e.target.remove(); }, true);
+  document.addEventListener("error", (e) => { if (e.target.tagName === "IMG" && e.target.closest(".avatar.vid, .mm-media, .vbtn")) e.target.remove(); }, true);
   mm.addEventListener("click", (e) => { if (e.target === mm || e.target.closest(".modal-x")) closeMm(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !mm.hidden) closeMm(); });
   $("faq-list").innerHTML = B.faq.map((f) => `<details class="reveal"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("");

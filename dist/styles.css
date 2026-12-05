@@ -368,3 +368,21 @@ main:focus{outline:none}
 
 .hero-photo figure{aspect-ratio:986/810;width:100%;background:#14161c;border-radius:6px}
 .hero-photo img{height:100%;object-fit:cover}
+
+/* ---- refinement pass ---- */
+/* one consistent content width and left edge across the whole page */
+.wrap-wide{max-width:68rem}
+.narrow{max-width:68rem}
+.faq{max-width:46rem}
+/* single video fills the column */
+.videos.n1{max-width:100%}
+/* FAQ plus sign stays on the right on phones */
+@media(max-width:860px){.faq summary{display:flex;padding:.6rem 0;min-height:44px;align-items:center}}
+/* the band: photo beside the story on desktop */
+.band-top{display:grid;grid-template-columns:1fr 1fr;gap:2.6rem;align-items:center;margin-bottom:2.6rem}
+.band-photo{margin:0;position:relative}
+.band-photo::before{content:"";position:absolute;inset:0;transform:translate(12px,12px);border:1px solid var(--gold);border-radius:6px;opacity:.6}
+.band-photo img{position:relative;display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 24px 60px #000a}
+.band-text .about{max-width:none}
+.band-text .story{margin-top:1.6rem;max-width:none}
+@media(max-width:860px){.band-top{grid-template-columns:1fr;gap:1.8rem}.band-photo::before{transform:translate(8px,8px)}}
