@@ -386,3 +386,6 @@ main:focus{outline:none}
 .band-text .about{max-width:none}
 .band-text .story{margin-top:1.6rem;max-width:none}
 @media(max-width:860px){.band-top{grid-template-columns:1fr;gap:1.8rem}.band-photo::before{transform:translate(8px,8px)}}
+/* keep the first screen wide enough for the name on two lines */
+.hero-grid.wrap-wide{max-width:76rem}
+h1{font-size:clamp(3.2rem,8.6vw,7rem)}
