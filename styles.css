@@ -394,3 +394,69 @@ h1{font-size:clamp(3.4rem,9vw,7rem)}
 .gallery.few figure{height:21rem;width:auto}
 .gallery.few img{height:100%;width:auto;max-width:100%}
 @media(max-width:720px){.gallery.few figure{height:auto;width:100%}.gallery.few img{width:100%;height:auto}}
+
+/* ================= RICHER LOOK ================= */
+:root{--gold-grad:linear-gradient(135deg,#e8d29a,#c9a85c 55%,#a8883f)}
+/* use the full width on computers */
+.wrap{max-width:76rem}
+.faq{max-width:52rem}
+/* section depth: layered glows + fine vinyl-groove texture */
+.sec.alt{position:relative;background:
+  radial-gradient(ellipse 60% 70% at 0% 0%,#2a2236aa,transparent 60%),
+  radial-gradient(ellipse 50% 60% at 100% 100%,#c9a85c1c,transparent 62%),
+  repeating-radial-gradient(circle at 85% 20%,#ffffff05 0 1px,transparent 1px 7px),
+  var(--bg2)}
+.sec:not(.alt){position:relative}
+.sec:not(.alt)::before{content:"";position:absolute;left:50%;top:0;width:min(60rem,86%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#c9a85c66,transparent)}
+/* headings: bigger, with gold lead-in */
+h2{font-size:clamp(2.4rem,5vw,3.6rem)}
+.eyebrow{display:flex;align-items:center;gap:.9rem}
+.head .eyebrow::before{content:"";width:2.4rem;height:1px;background:var(--gold)}
+h2::after{width:5rem;height:2px;background:var(--gold-grad)}
+/* hero: more depth */
+.hero{background:
+  radial-gradient(ellipse 55% 70% at 78% 45%,#c9a85c1f,transparent 62%),
+  radial-gradient(ellipse 50% 60% at 8% 0%,#4a2f66aa,transparent 62%),
+  repeating-radial-gradient(circle at 78% 46%,#ffffff04 0 1px,transparent 1px 9px),
+  var(--bg)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#c9a85c,transparent)}
+.record{box-shadow:0 40px 90px #000c,0 0 0 1px #ffffff14,0 0 0 14px #ffffff05,0 0 0 15px #c9a85c33,0 0 120px #c9a85c40}
+/* slogan band */
+.banner{overflow:hidden;background:var(--gold-grad);color:#14110a;border-top:1px solid #0003;border-bottom:1px solid #0003;padding:1.15rem 0}
+.banner-track{display:flex;align-items:center;width:max-content;animation:tick 38s linear infinite}
+.banner-track span{font:700 clamp(1.5rem,3vw,2.4rem)/1 var(--serif);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;padding:0 1.6rem}
+.banner-track i{width:.9rem;height:.9rem;background:#14110a;transform:rotate(45deg);flex:none}
+.banner-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* cards: gold edge, depth */
+.show-card,.type,.cgroup,.members li,.form,.cal{background:linear-gradient(180deg,#1d2029,#171a22);box-shadow:0 14px 40px #0006,inset 0 1px 0 #ffffff0d}
+.show-card{border-left:3px solid var(--gold)}
+.show-card .d b{background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.type,.cgroup{border-top:2px solid var(--gold)}
+.type i{font-size:2rem}
+.type h3,.cgroup li{color:var(--text)}
+.members li:hover,.type:hover,.cgroup:hover,.show-card:hover{box-shadow:0 24px 60px #000a,0 0 0 1px var(--gold)}
+/* big numerals on event-type cards */
+.types{counter-reset:t}
+.type{position:relative;overflow:hidden}
+.type::after{counter-increment:t;content:"0" counter(t);position:absolute;right:1rem;top:.4rem;font:700 3.4rem/1 var(--serif);color:#c9a85c18}
+/* chips and song pills get a gold hover */
+.songs span{transition:.2s}.songs span:hover{border-color:var(--gold);color:var(--gold2)}
+/* band + story */
+.story{background:linear-gradient(90deg,#c9a85c14,transparent 70%);padding-right:1rem}
+.story p{font-size:clamp(1.4rem,2.2vw,1.9rem)}
+/* stronger buttons */
+.btn{box-shadow:0 6px 24px #c9a85c33}
+/* calendar a little larger on desktop */
+@media(min-width:861px){.cal-wrap{gap:4.5rem}.cal{padding:1.7rem}.cal-head h3{font-size:2rem}.day{font-size:1rem}}
+/* footer */
+body > footer{background:linear-gradient(180deg,#0e1016,#08090c);border-top:0;position:relative}
+body > footer::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--gold-grad)}
+.foot .logo{font-size:1.7rem}
+@media(prefers-reduced-motion:reduce){.banner-track{animation:none}}
+
+/* footer aligns with content; photos fill the row */
+.foot.wrap-wide{max-width:76rem}
+.gallery.few{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
+.gallery.few figure{height:auto;width:100%;aspect-ratio:4/3;overflow:hidden}
+.gallery.few img{width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+@media(max-width:720px){.gallery.few{grid-template-columns:1fr}.gallery.few figure{aspect-ratio:auto}.gallery.few img{height:auto}}
