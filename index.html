@@ -26,7 +26,6 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
-  <link rel="preload" as="image" imagesrcset="images/band-group-740.jpg 740w, images/band-group-enhanced.jpg 986w" imagesizes="(max-width:860px) 92vw, 34rem" fetchpriority="high">
   <link rel="stylesheet" href="styles.css">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"MusicGroup","name":"3rd Power Family Soul","alternateName":"3rd Power","image":"https://3rd-power-family-soul.thetoptenfotography.workers.dev/og-image.png","foundingLocation":{"@type":"Place","name":"Lancaster, PA"},"genre":["Funk","Jazz","R&B","Rock and Roll","Soul"],
@@ -68,7 +67,7 @@
       <div class="hero-grid wrap-wide">
         <div class="hero-copy">
           <p class="eyebrow reveal">The Ultimate Dance Band · Lancaster, PA</p>
-          <h1 class="reveal d1">3rd Power<br><em>Family Soul</em><span class="visually-hidden"> — Lancaster, PA dance band</span></h1>
+          <h1 class="reveal d1"><span class="visually-hidden">3rd Power Family Soul — Lancaster, PA dance band: </span>Funk. Soul.<br><em>Family.</em></h1>
           <p class="lead reveal d2" id="hero-lead">Funk, jazz, R&amp;B, rock 'n' roll with a whole lot of Soul.</p>
           <div class="cta reveal d3">
             <a href="#book" class="btn">Book the Band</a>
@@ -80,10 +79,9 @@
             <span id="next-text">Next show: see schedule below</span>
           </a>
         </div>
-        <div class="hero-art hero-photo reveal d2">
-          <figure>
-            <img src="images/band-group-enhanced.jpg" srcset="images/band-group-740.jpg 740w, images/band-group-enhanced.jpg 986w" sizes="(max-width:860px) 92vw, 34rem" alt="The five members of 3rd Power Family Soul posing together" width="986" height="810" fetchpriority="high" decoding="async">
-          </figure>
+        <div class="hero-art reveal d2" aria-hidden="true">
+          <div class="record"><div class="label"><b>3rd</b><span>POWER</span></div></div>
+          <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
       </div>
       <a href="#shows" class="scroll" aria-label="Scroll down"><span></span></a>
@@ -169,16 +167,9 @@
     <!-- BAND -->
     <section id="band" class="sec wrap">
       <div class="head reveal"><p class="eyebrow">Meet the Group</p><h2>The Band</h2></div>
-      <div class="band-top">
-        <figure class="band-photo reveal">
-          <img src="images/band-walking-enhanced.jpg" alt="3rd Power Family Soul walking toward the camera on a rooftop" width="1094" height="730" loading="lazy" decoding="async">
-        </figure>
-        <div class="band-text">
-          <div id="group" class="group reveal" hidden></div>
+      <div id="group" class="group reveal" hidden></div>
           <p id="about-text" class="about reveal"></p>
           <blockquote id="story" class="story reveal" hidden></blockquote>
-        </div>
-      </div>
       <ul id="members" class="members"></ul>
     </section>
 

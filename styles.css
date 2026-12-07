@@ -388,4 +388,9 @@ main:focus{outline:none}
 @media(max-width:860px){.band-top{grid-template-columns:1fr;gap:1.8rem}.band-photo::before{transform:translate(8px,8px)}}
 /* keep the first screen wide enough for the name on two lines */
 .hero-grid.wrap-wide{max-width:76rem}
-h1{font-size:clamp(3.2rem,8.6vw,7rem)}
+h1{font-size:clamp(3.4rem,9vw,7rem)}
+
+/* photos section: two real photos, equal height side by side, stacked on phones */
+.gallery.few figure{height:21rem;width:auto}
+.gallery.few img{height:100%;width:auto;max-width:100%}
+@media(max-width:720px){.gallery.few figure{height:auto;width:100%}.gallery.few img{width:100%;height:auto}}
