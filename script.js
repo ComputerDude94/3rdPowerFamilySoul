@@ -128,13 +128,13 @@
   $("community-list").innerHTML = B.community.map((g, i) => `<div class="cgroup reveal d${i}"><h3>${esc(g.title)}</h3><ul>${g.items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`).join("");
 
   // ---- members, faq, contact
-  $("members").innerHTML = B.members.map((m, i) => `<li class="reveal d${i % 4}"><button type="button" class="member" data-i="${i}" aria-haspopup="dialog"><span class="avatar${m.photo || m.video ? " photo" : ""}${m.video ? " vid" : ""}" aria-hidden="true">${m.video ? `<img src="https://i.ytimg.com/vi/${esc(m.video)}/mqdefault.jpg" alt="" width="320" height="180"><i class="pbadge"></i>` : m.photo ? `<img src="${esc(m.photo)}" alt="" width="256" height="256">` : esc(m.name.trim()[0])}</span><b>${esc(m.name)}</b>${m.nick ? `<span class="nick">“${esc(m.nick)}”</span>` : ""}<span class="role">${esc(m.role)}</span>${m.bio ? `<span class="more">${m.video ? "Watch &amp; bio" : "View bio"}</span>` : ""}</button></li>`).join("");
+  $("members").innerHTML = B.members.map((m, i) => `<li class="reveal d${i % 4}"><button type="button" class="member" data-i="${i}" aria-haspopup="dialog"><span class="avatar${m.photo || m.video ? " photo" : ""}${m.video && !m.photo ? " vid" : ""}" aria-hidden="true">${m.photo ? `<img src="${esc(m.photo)}" alt="" width="256" height="256">` : m.video ? `<img src="https://i.ytimg.com/vi/${esc(m.video)}/mqdefault.jpg" alt="" width="320" height="180"><i class="pbadge"></i>` : esc(m.name.trim()[0])}</span><b>${esc(m.name)}</b>${m.nick ? `<span class="nick">“${esc(m.nick)}”</span>` : ""}<span class="role">${esc(m.role)}</span>${m.bio ? `<span class="more">${m.video ? "Bio &amp; video" : "View bio"}</span>` : ""}</button></li>`).join("");
   const mm = $("member-modal"); let mmFocus = null;
   const closeMm = () => { mm.hidden = true; $("mm-media").innerHTML = ""; document.body.classList.remove("modal-open"); if (mmFocus) mmFocus.focus(); };
   $("members").addEventListener("click", (e) => {
     const b = e.target.closest(".member"); if (!b) return; const m = B.members[+b.dataset.i]; if (!m.bio) return;
     mmFocus = b; $("mm-av").className = "avatar" + (m.photo ? " photo big" : ""); $("mm-av").innerHTML = m.photo ? `<img src="${esc(m.photo)}" alt="">` : esc(m.name.trim()[0]);
-    $("mm-av").hidden = !!m.video; const mmed = $("mm-media"); mmed.hidden = !m.video;
+    $("mm-av").hidden = !m.photo && !!m.video; const mmed = $("mm-media"); mmed.hidden = !m.video;
     mmed.innerHTML = m.video ? `<button type="button" class="vbtn" data-id="${esc(m.video)}" aria-label="Play video: ${esc(m.name)}"><img src="https://i.ytimg.com/vi/${esc(m.video)}/mqdefault.jpg" alt="" width="320" height="180"><span class="play"></span></button>` : ""; $("mm-name").textContent = m.name;
     $("mm-nick").textContent = m.nick ? `“${m.nick}”` : ""; $("mm-nick").hidden = !m.nick;
     $("mm-role").textContent = m.role; $("mm-bio").textContent = m.bio;
@@ -224,7 +224,7 @@
   ["qcall", "hero-call"].forEach((id) => { const a = $(id); if (a) a.href = "tel:" + tel; });
   $("follow-fb").href = B.facebook; $("follow-yt").href = B.youtube;
   $("qtext").href = "sms:" + tel;
-  const sh = document.createElement("button"); sh.className = "share"; sh.textContent = "Share this page";
+  const sh = document.createElement("button"); sh.className = "share"; sh.type = "button"; sh.textContent = "Share this page";
   sh.onclick = async () => {
     const d = { title: document.title, text: "Check out 3rd Power Family Soul — live funk & soul in Lancaster, PA", url: location.href };
     try { navigator.share ? await navigator.share(d) : (await navigator.clipboard.writeText(location.href), (sh.textContent = "Link copied ✓")); } catch (e) {}
