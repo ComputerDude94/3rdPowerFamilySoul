@@ -13,7 +13,7 @@ OLD = 'https://3rd-power-family-soul.thetoptenfotography.workers.dev/'
 USE_SNAP = '--no-snapshot' not in sys.argv and os.path.exists(os.path.join(OUT, 'snapshot.json'))
 
 mt = {'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8','.xml':'application/xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'}
-files = ['index.html','styles.css','script.js','data.js','favicon.svg','apple-touch-icon.png','robots.txt','sitemap.xml','og-image.png']
+files = ['index.html','styles.css','script.js','data.js','favicon.svg','apple-touch-icon.png','robots.txt','sitemap.xml','og-image.png','admin/index.html','admin/admin.js','admin/admin.css']
 site = {'/'+f: f for f in files}
 for f in os.listdir('images'):
     if os.path.splitext(f)[1] in mt: site['/images/'+f] = 'images/'+f
@@ -60,6 +60,7 @@ for p, f in site.items():
         if p == '/sitemap.xml': txt = re.sub(r'<changefreq>', f'<lastmod>{today}</lastmod><changefreq>', txt, count=1)
         m[p] = {'t':mt[ext],'b':txt}
     if ext == '.css' or p in ('/script.js','/data.js'): m[p]['c'] = 'public, max-age=31536000, immutable'
+    elif p.startswith('/admin/'): m[p]['c'] = 'no-store'
     elif p == '/index.html': m[p]['c'] = 'no-cache'; m[p]['e'] = '"'+hashlib.sha1(m[p]['b'].encode()).hexdigest()[:16]+'"'
     elif p in ('/robots.txt','/sitemap.xml'): m[p]['c'] = 'public, max-age=3600'
     else: m[p]['c'] = 'public, max-age=86400'
@@ -101,6 +102,9 @@ open(os.path.join(DIST,'_headers'),'w').write(f'''/*
   Cache-Control: public, max-age=31536000, immutable
 /images/*
   Cache-Control: public, max-age=86400
+/admin/*
+  Cache-Control: no-store
+  X-Robots-Tag: noindex, nofollow
 /robots.txt
   Cache-Control: public, max-age=3600
 /sitemap.xml

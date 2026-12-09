@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Admin | 3rd Power Family Soul</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main id="app">
+    <!-- SIGN IN -->
+    <section id="login" class="card narrow" hidden>
+      <p class="eyebrow">3rd Power Family Soul</p>
+      <h1>Admin sign in</h1>
+      <form id="login-form" autocomplete="on">
+        <label for="pw">Password</label>
+        <div class="pwrow"><input id="pw" type="password" autocomplete="current-password" required><button type="button" id="pw-toggle" class="ghost">Show</button></div>
+        <button class="btn" type="submit" id="login-btn">Sign in</button>
+        <p id="login-msg" class="msg" role="alert"></p>
+      </form>
+      <p class="help" id="setup-help" hidden></p>
+    </section>
+
+    <!-- EDITOR -->
+    <section id="editor" hidden>
+      <header class="top">
+        <div><p class="eyebrow">Admin</p><h1>Edit your website</h1></div>
+        <div class="top-links"><a href="/" target="_blank" rel="noopener">View site ↗</a><button type="button" class="ghost" id="logout">Sign out</button></div>
+      </header>
+
+      <div class="tabs" role="tablist" aria-label="What to edit">
+        <button role="tab" id="t-shows" aria-controls="p-shows" aria-selected="true">Shows</button>
+        <button role="tab" id="t-dates" aria-controls="p-dates" aria-selected="false">Booked dates</button>
+        <button role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false">Photos</button>
+        <button role="tab" id="t-videos" aria-controls="p-videos" aria-selected="false">Videos</button>
+      </div>
+
+      <!-- SHOWS -->
+      <div id="p-shows" role="tabpanel" aria-labelledby="t-shows">
+        <div class="card">
+          <h2 id="show-form-title">Add a show</h2>
+          <form id="show-form" class="grid">
+            <label>Date<input type="date" id="s-date" required></label>
+            <label>Start time<input type="time" id="s-start"></label>
+            <label>End time<input type="time" id="s-end"></label>
+            <label class="wide">Venue<input id="s-venue" list="venues" maxlength="80" required placeholder="e.g. Stoner Grille"><datalist id="venues"></datalist></label>
+            <label>Town<input id="s-city" maxlength="60" placeholder="Lancaster, PA"></label>
+            <label class="wide">Street address <span class="opt">(optional, makes Directions exact)</span><input id="s-address" maxlength="120" placeholder="917 S Prince St, Lancaster, PA"></label>
+            <label class="wide">Note <span class="opt">(optional)</span><input id="s-note" maxlength="120" placeholder="e.g. Free admission"></label>
+            <div class="wide actions"><button class="btn" type="submit" id="s-submit">Add show</button><button type="button" class="ghost" id="s-cancel" hidden>Cancel edit</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Upcoming shows <span class="count" id="up-count"></span></h2>
+          <ul id="up-list" class="rows"></ul>
+          <p class="empty" id="up-empty" hidden>No upcoming shows yet. Add one above.</p>
+          <details id="past-wrap" hidden><summary>Past shows (<span id="past-count"></span>) — these already hide themselves on the site</summary>
+            <ul id="past-list" class="rows past"></ul>
+            <button type="button" class="ghost danger" id="past-clear">Remove all past shows</button>
+          </details>
+        </div>
+      </div>
+
+      <!-- BOOKED DATES -->
+      <div id="p-dates" role="tabpanel" aria-labelledby="t-dates" hidden>
+        <div class="card">
+          <h2>Mark a date as booked</h2>
+          <p class="help">Use this for private events. The calendar shows the date as <strong>Booked</strong> and customers can't request it. Your public shows already block their own dates.</p>
+          <form id="date-form" class="inline"><label>Date<input type="date" id="d-date" required></label><button class="btn" type="submit">Mark booked</button></form>
+        </div>
+        <div class="card"><h2>Booked dates <span class="count" id="bk-count"></span></h2><ul id="bk-list" class="rows"></ul><p class="empty" id="bk-empty" hidden>No booked dates.</p></div>
+      </div>
+
+      <!-- PHOTOS -->
+      <div id="p-photos" role="tabpanel" aria-labelledby="t-photos" hidden>
+        <div class="card">
+          <h2>Add photos</h2>
+          <p class="help">Choose photos from your phone or computer. They're automatically resized for the website. Photos show in the Photos section in the order below.</p>
+          <label class="file"><input type="file" id="p-file" accept="image/jpeg,image/png,image/webp" multiple><span class="btn">Choose photos…</span></label>
+          <p class="msg" id="p-msg" role="status"></p>
+        </div>
+        <div class="card"><h2>Photos on the site <span class="count" id="ph-count"></span></h2><ul id="ph-list" class="photos"></ul><p class="empty" id="ph-empty" hidden>No photos. The Photos section is hidden until you add one.</p></div>
+      </div>
+
+      <!-- VIDEOS -->
+      <div id="p-videos" role="tabpanel" aria-labelledby="t-videos" hidden>
+        <div class="card">
+          <h2>Videos in “Watch the Band”</h2>
+          <p class="help">Paste a YouTube link (up to 3). The first video is shown largest.</p>
+          <ul id="v-list" class="vids"></ul>
+          <button type="button" class="ghost" id="v-add">+ Add a video</button>
+        </div>
+      </div>
+
+      <div class="card subtle">
+        <button type="button" class="ghost danger" id="revert">Undo all my edits and go back to the original site content</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="savebar" id="savebar" hidden>
+    <span id="save-msg" role="status">You have unsaved changes.</span>
+    <button class="btn" type="button" id="save">Save changes</button>
+  </div>
+  <script src="admin.js"></script>
+</body>
+</html>
