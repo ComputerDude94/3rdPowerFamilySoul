@@ -71,3 +71,9 @@ a.linkbtn{display:inline-flex;align-items:center;text-decoration:none}
 .req .row-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
 .req .row-actions .btn,.req .row-actions .ghost{padding:.7rem 1rem}
 @media (max-width:520px){.req .row-actions .btn,.req .row-actions .ghost{flex:1 1 calc(50% - .5rem)}}
+
+.addr-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem}
+.addr-actions .ghost{padding:.6rem 1rem;min-height:44px}
+.addr-result{margin-top:.5rem;min-height:1.2em;color:var(--mute);font-weight:600}
+.addr-result.ok{color:var(--green)}.addr-result.warn{color:#ffd27a}.addr-result.bad{color:var(--red)}
+.ghost.small{padding:.4rem .8rem;min-height:36px;margin-left:.4rem}

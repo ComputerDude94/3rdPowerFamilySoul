@@ -9,11 +9,12 @@
 //   POST /api/booking                              -> public booking request (saved for the admin list)
 //   GET  /api/bookings     (auth)                  -> list booking requests
 //   PATCH/DELETE /api/bookings/<id> (auth)         -> confirm / decline / reopen / delete a request
+//   GET  /api/verify-address?q=...  (auth)         -> look an address up (OpenStreetMap) and suggest the clean version
 //   GET  /api/overrides.js                         -> small script the public site loads to apply edits
 // Setup: one Netlify environment variable, ADMIN_PASSWORD (you choose, 10+ characters; "Functions" scope). SESSION_SECRET is optional extra hardening.
 import { createHmac, createHash, timingSafeEqual, randomBytes } from "node:crypto";
 
-export const config = { path: ["/api/login", "/api/content", "/api/upload", "/api/img/*", "/api/overrides.js", "/api/booking", "/api/bookings", "/api/bookings/*"] };
+export const config = { path: ["/api/login", "/api/content", "/api/upload", "/api/img/*", "/api/overrides.js", "/api/booking", "/api/bookings", "/api/bookings/*", "/api/verify-address"] };
 
 const SEC = { "x-content-type-options": "nosniff", "referrer-policy": "same-origin" };
 const json = (obj, status = 200, extra = {}) =>
@@ -84,7 +85,7 @@ export function sniffImage(buf) {
   return null;
 }
 
-export function createHandler({ getStore, env, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
+export function createHandler({ getStore, env, fetchImpl = (...a) => fetch(...a), now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const password = () => env("ADMIN_PASSWORD") || "";
   const secret = () => "tp-admin-v1|" + (env("SESSION_SECRET") || "") + "|" + password();
   const configured = () => password().length >= 10;
@@ -162,7 +163,7 @@ export function createHandler({ getStore, env, now = () => Date.now(), sleep = (
     }
 
     // ---- everything below needs a valid login ----
-    const needsAuth = (path === "/api/content" && (m === "PUT" || m === "DELETE")) || (path === "/api/upload" && m === "POST") || (path.startsWith("/api/img/") && m === "DELETE") || path === "/api/bookings" || path.startsWith("/api/bookings/");
+    const needsAuth = (path === "/api/content" && (m === "PUT" || m === "DELETE")) || (path === "/api/upload" && m === "POST") || (path.startsWith("/api/img/") && m === "DELETE") || path === "/api/bookings" || path.startsWith("/api/bookings/") || path === "/api/verify-address";
     if (needsAuth && !authed(req)) return json({ error: "unauthorized", message: "Please sign in again." }, 401);
 
     if (path === "/api/content" && m === "PUT") {
@@ -180,6 +181,22 @@ export function createHandler({ getStore, env, now = () => Date.now(), sleep = (
     }
     if (path.startsWith("/api/img/") && m === "DELETE") {
       const id = path.slice(9); if (/^[A-Za-z0-9_-]{8,64}$/.test(id)) await imgs.delete(id); return json({ ok: true });
+    }
+    if (path === "/api/verify-address" && m === "GET") {
+      const q = clip(url.searchParams.get("q") || "", 200); if (q.length < 5) return json({ error: "invalid", message: "Type the street address first." }, 400);
+      try {
+        const r = await fetchImpl("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=3&countrycodes=us&q=" + encodeURIComponent(q), { headers: { "user-agent": "3rdPowerFamilySoul-admin/1.0 (band website address check)", accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error("lookup " + r.status);
+        const rows = await r.json();
+        const results = (Array.isArray(rows) ? rows : []).map((x) => {
+          const a = x.address || {}; const town = a.city || a.town || a.village || a.hamlet || a.borough || a.municipality || "";
+          const st = (a["ISO3166-2-lvl4"] || "").replace(/^US-/, "") || a.state || "";
+          const street = [a.house_number, a.road].filter(Boolean).join(" ");
+          const clean = [street, town, [st, a.postcode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+          return { address: clean, exact: !!(a.house_number && a.road), full: clip(x.display_name, 200) };
+        }).filter((x) => x.address);
+        return json({ results });
+      } catch { return json({ error: "lookup_failed", message: "The address lookup isn't available right now. You can still use the Google Maps link to check it." }, 502); }
     }
     if (path === "/api/bookings" && m === "GET") {
       let keys = []; try { keys = (await bookings.list()).blobs.map((b) => b.key); } catch { keys = []; }

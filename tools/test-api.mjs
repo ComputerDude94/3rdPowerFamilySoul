@@ -18,7 +18,8 @@ export function memoryStores() {
 }
 const ENV = { ADMIN_PASSWORD: "correct-horse-battery", SESSION_SECRET: "x".repeat(32) };
 let clock = 1_000_000;
-const mk = (env = ENV) => createHandler({ getStore: memoryStores(), env: (k) => env[k], now: () => clock, sleep: async () => {} });
+let lastGeo = ""; const fakeFetch = async (u) => { lastGeo = u; return new Response(JSON.stringify([{ display_name: "917, South Prince Street, Lancaster, Pennsylvania, 17603, United States", address: { house_number: "917", road: "South Prince Street", city: "Lancaster", state: "Pennsylvania", "ISO3166-2-lvl4": "US-PA", postcode: "17603" } }, { display_name: "Prince St", address: { road: "Prince Street", city: "Lancaster", "ISO3166-2-lvl4": "US-PA" } }]), { status: 200 }); };
+const mk = (env = ENV) => createHandler({ getStore: memoryStores(), env: (k) => env[k], now: () => clock, sleep: async () => {}, fetchImpl: fakeFetch });
 const call = (h, method, path, { body, token, raw, ip } = {}) =>
   h(new Request("https://x.test" + path, { method, headers: { ...(token ? { authorization: "Bearer " + token } : {}), ...(ip ? { "x-nf-client-connection-ip": ip } : {}), ...(body && !raw ? { "content-type": "application/json" } : {}) }, body: raw ? body : body ? JSON.stringify(body) : undefined }));
 const login = async (h, pw = ENV.ADMIN_PASSWORD, ip = "1.1.1.1") => call(h, "POST", "/api/login", { body: { password: pw }, ip });
@@ -93,4 +94,12 @@ assert.deepEqual((await (await call(hb, "GET", "/api/content")).json()).bookedDa
 assert.equal((await call(hb, "PATCH", "/api/bookings/nothere-123", { body: { status: "new" }, token: tk })).status, 404); ok("missing request gives 404");
 for (let i = 0; i < 5; i++) await call(hb, "POST", "/api/booking", { body: req1, ip: "7.7.7.7" });
 assert.equal((await call(hb, "POST", "/api/booking", { body: req1, ip: "7.7.7.7" })).status, 429); ok("one connection can't flood requests (limit 5/hour)");
+
+// ---- address check ----
+assert.equal((await call(hb, "GET", "/api/verify-address?q=917+S+Prince+St+Lancaster")).status, 401); ok("address check needs login");
+assert.equal((await call(hb, "GET", "/api/verify-address?q=ab", { token: tk })).status, 400); ok("too-short address refused");
+const va = await (await call(hb, "GET", "/api/verify-address?q=" + encodeURIComponent("917 S Prince St, Lancaster PA"), { token: tk })).json();
+assert.equal(va.results[0].address, "917 South Prince Street, Lancaster, PA 17603"); assert.equal(va.results[0].exact, true); assert.equal(va.results[1].exact, false); assert.match(lastGeo, /^https:\/\/nominatim\.openstreetmap\.org\//); ok("address lookup returns a clean, labelled suggestion");
+const hf = createHandler({ getStore: memoryStores(), env: (k) => ENV[k], now: () => clock, sleep: async () => {}, fetchImpl: async () => { throw new Error("down"); } }); const tf = (await (await login(hf)).json()).token;
+assert.equal((await call(hf, "GET", "/api/verify-address?q=917+S+Prince+St", { token: tf })).status, 502); ok("lookup outage gives a friendly error, not a crash");
 console.log(`\nAll ${n} checks passed.`);

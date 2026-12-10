@@ -60,7 +60,11 @@
             <label>End time<input type="time" id="s-end"></label>
             <label class="wide">Venue<input id="s-venue" list="venues" maxlength="80" required placeholder="e.g. Stoner Grille"><datalist id="venues"></datalist></label>
             <label>Town<input id="s-city" maxlength="60" placeholder="Lancaster, PA"></label>
-            <label class="wide">Street address <span class="opt">(optional, makes Directions exact)</span><input id="s-address" maxlength="120" placeholder="917 S Prince St, Lancaster, PA"></label>
+            <div class="wide addr">
+              <label>Street address <span class="opt">(optional, makes Directions exact)</span><input id="s-address" maxlength="120" placeholder="917 S Prince St, Lancaster, PA" autocomplete="off"></label>
+              <div class="addr-actions"><button type="button" class="ghost" id="s-check">Check address</button><a class="ghost linkbtn" id="s-gmap" href="#" target="_blank" rel="noopener" hidden>Open in Google Maps ↗</a></div>
+              <div id="s-addr-result" class="addr-result" role="status" aria-live="polite"></div>
+            </div>
             <label class="wide">Note <span class="opt">(optional)</span><input id="s-note" maxlength="120" placeholder="e.g. Free admission"></label>
             <div class="wide actions"><button class="btn" type="submit" id="s-submit">Add show</button><button type="button" class="ghost" id="s-cancel" hidden>Cancel edit</button></div>
           </form>

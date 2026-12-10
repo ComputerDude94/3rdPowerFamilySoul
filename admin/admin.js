@@ -54,7 +54,7 @@
   function reqRow(r) {
     const clash = CLASH(r), taken = r.status !== "confirmed" && data && data.bookedDates.includes(r.date);
     const warn = r.status === "confirmed" ? "" : clash.length ? `<p class="warn">⚠ You already play ${esc(clash.join(", "))} on this date.</p>` : taken ? `<p class="warn">⚠ This date is already marked booked.</p>` : "";
-    const facts = [["Event", [r.type, r.venue].filter(Boolean).join(" · ")], ["Start & length", r.time], ["Phone", r.phone ? `<a href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}">${esc(r.phone)}</a>` : ""]].filter((f) => f[1]).map((f) => `<span><b>${f[0]}:</b> ${f[0] === "Phone" ? f[1] : esc(f[1])}</span>`).join("");
+    const facts = [["Event", [r.type, r.venue].filter(Boolean).join(" · "), r.venue], ["Start & length", r.time], ["Phone", r.phone ? `<a href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}">${esc(r.phone)}</a>` : ""]].filter((f) => f[1]).map((f) => `<span><b>${f[0]}:</b> ${f[0] === "Phone" ? f[1] : esc(f[1])}${f[2] ? ` <a href="${esc(mapsUrl(f[2]))}" target="_blank" rel="noopener">Map ↗</a>` : ""}</span>`).join("");
     const btns = r.status === "confirmed" ? `<button type="button" class="ghost" data-rq="new" data-id="${esc(r.id)}">Reopen date</button>` : `<button type="button" class="btn" data-rq="confirmed" data-id="${esc(r.id)}">Confirm &amp; block date</button>${r.status === "declined" ? "" : `<button type="button" class="ghost" data-rq="declined" data-id="${esc(r.id)}">Decline</button>`}`;
     const subj = encodeURIComponent("Your booking request: " + pretty(r.date));
     return `<li class="req st-${esc(r.status)}"><div class="req-top"><div><strong>${esc(r.name)}</strong> <span class="pill ${esc(r.status)}">${r.status === "new" ? "New" : r.status === "confirmed" ? "Confirmed" : "Declined"}</span><div class="req-date">${esc(pretty(r.date))}</div></div><small>Received ${esc(new Date(r.created).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</small></div><div class="req-facts">${facts}</div>${r.message ? `<p class="req-msg">${esc(r.message)}</p>` : ""}${warn}<div class="row-actions">${btns}<a class="ghost linkbtn" href="mailto:${esc(r.email)}?subject=${subj}">Reply by email</a><button type="button" class="ghost danger" data-rq-del="${esc(r.id)}" aria-label="Delete request from ${esc(r.name)}">Delete</button></div></li>`;
@@ -90,7 +90,7 @@
   function renderAll() { renderRequests(); renderShows(); renderDates(); renderPhotos(); renderVideos(); }
   const sortShows = () => data.shows.sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
   function showRow(s, i, past) {
-    const sub = [s.time || range(s.start, s.end), [s.city].filter(Boolean).join(""), s.note].filter(Boolean).join(" · ");
+    const sub = [s.time || range(s.start, s.end), s.address || s.city, s.note].filter(Boolean).join(" · ");
     return `<li><div class="when">${esc(pretty(s.date))}</div><div class="what"><strong>${esc(s.venue)}</strong><small>${esc(sub)}</small></div><div class="row-actions"><button type="button" class="ghost" data-edit="${i}">Edit</button><button type="button" class="ghost danger" data-del="${i}" aria-label="Delete ${esc(s.venue)} on ${esc(pretty(s.date))}">Delete</button></div></li>`;
   }
   function renderShows() {
@@ -100,7 +100,7 @@
     $("past-list").innerHTML = past.join(""); $("past-count").textContent = past.length; $("past-wrap").hidden = !past.length;
     const venues = [...new Set(data.shows.map((s) => s.venue))]; $("venues").innerHTML = venues.map((v) => `<option value="${esc(v)}">`).join("");
   }
-  function resetShowForm() { editingIdx = -1; $("show-form").reset(); $("show-form-title").textContent = "Add a show"; $("s-submit").textContent = "Add show"; $("s-cancel").hidden = true; }
+  function resetShowForm() { editingIdx = -1; $("show-form").reset(); $("s-addr-result").innerHTML = ""; $("s-gmap").hidden = true; $("show-form-title").textContent = "Add a show"; $("s-submit").textContent = "Add show"; $("s-cancel").hidden = true; }
   $("show-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const s = { date: $("s-date").value, start: $("s-start").value, end: $("s-end").value, venue: $("s-venue").value.trim(), city: $("s-city").value.trim(), address: $("s-address").value.trim(), note: $("s-note").value.trim() };
@@ -110,9 +110,29 @@
   });
   $("s-venue").addEventListener("change", () => { const m = data && data.shows.find((x) => x.venue.toLowerCase() === $("s-venue").value.trim().toLowerCase()); if (m && !$("s-city").value) $("s-city").value = m.city || ""; if (m && !$("s-address").value) $("s-address").value = m.address || ""; });
   $("s-cancel").addEventListener("click", resetShowForm);
+
+  // ---------- address check ----------
+  const mapsUrl = (q) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+  const addrQuery = () => [$("s-address").value.trim() || $("s-venue").value.trim(), $("s-address").value.trim() ? "" : $("s-city").value.trim()].filter(Boolean).join(", ");
+  function addrChanged() { const q = addrQuery(), g = $("s-gmap"); g.hidden = q.length < 5; if (q.length >= 5) g.href = mapsUrl(q); $("s-addr-result").innerHTML = ""; }
+  ["s-address", "s-venue", "s-city"].forEach((id) => $(id).addEventListener("input", addrChanged));
+  $("s-check").addEventListener("click", async () => {
+    const out = $("s-addr-result"), typed = $("s-address").value.trim();
+    if (typed.length < 5) { out.className = "addr-result bad"; out.textContent = "Type the street address above first, for example 917 S Prince St, Lancaster, PA."; $("s-address").focus(); return; }
+    const q = /,|\bPA\b/i.test(typed) ? typed : typed + ", " + ($("s-city").value.trim() || "Lancaster, PA");
+    out.className = "addr-result"; out.textContent = "Checking…"; $("s-check").disabled = true; $("s-gmap").hidden = false; $("s-gmap").href = mapsUrl(q);
+    try {
+      const { results } = await api("GET", "/api/verify-address?q=" + encodeURIComponent(q)); const best = results.find((r) => r.exact) || results[0];
+      if (!best) { out.className = "addr-result bad"; out.textContent = "⚠ We couldn't find that address. Check the spelling, or use the Google Maps link to look it up."; }
+      else if (!best.exact) { out.className = "addr-result warn"; out.innerHTML = `⚠ Found the street but not that exact number: <strong>${esc(best.address)}</strong>. Double-check the house number with Google Maps.`; }
+      else if (best.address.toLowerCase().replace(/[.,]/g, "") === typed.toLowerCase().replace(/[.,]/g, "")) { out.className = "addr-result ok"; out.textContent = "✓ Address found: " + best.address; }
+      else { out.className = "addr-result ok"; out.innerHTML = `✓ Found: <strong>${esc(best.address)}</strong> <button type="button" class="ghost small" id="use-addr">Use this</button>`; $("use-addr").addEventListener("click", () => { $("s-address").value = best.address; addrChanged(); out.className = "addr-result ok"; out.textContent = "✓ Using: " + best.address; }); }
+    } catch (err) { if (err.message === "expired") return; out.className = "addr-result bad"; out.textContent = err.message; }
+    $("s-check").disabled = false;
+  });
   $("p-shows").addEventListener("click", (e) => {
     const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
-    if (ed) { const s = data.shows[+ed.dataset.edit]; editingIdx = +ed.dataset.edit; $("s-date").value = s.date; $("s-start").value = s.start; $("s-end").value = s.end; $("s-venue").value = s.venue; $("s-city").value = s.city; $("s-address").value = s.address; $("s-note").value = s.note; $("show-form-title").textContent = "Edit show"; $("s-submit").textContent = "Update show"; $("s-cancel").hidden = false; $("show-form").scrollIntoView({ behavior: "smooth", block: "center" }); $("s-venue").focus(); }
+    if (ed) { const s = data.shows[+ed.dataset.edit]; editingIdx = +ed.dataset.edit; $("s-date").value = s.date; $("s-start").value = s.start; $("s-end").value = s.end; $("s-venue").value = s.venue; $("s-city").value = s.city; $("s-address").value = s.address; $("s-note").value = s.note; $("s-addr-result").innerHTML = ""; addrChanged(); $("show-form-title").textContent = "Edit show"; $("s-submit").textContent = "Update show"; $("s-cancel").hidden = false; $("show-form").scrollIntoView({ behavior: "smooth", block: "center" }); $("s-venue").focus(); }
     if (del) { const s = data.shows[+del.dataset.del]; if (confirm(`Delete ${s.venue} on ${pretty(s.date)}?`)) { data.shows.splice(+del.dataset.del, 1); resetShowForm(); renderShows(); setDirty(true); } }
   });
   $("past-clear").addEventListener("click", () => { const t = today(); if (confirm("Remove all past shows from your list? (They are already hidden on the website.)")) { data.shows = data.shows.filter((s) => s.date >= t); renderShows(); setDirty(true); } });

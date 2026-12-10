@@ -3,7 +3,7 @@ import http from "node:http"; import fs from "node:fs"; import path from "node:p
 import { createHandler } from "../netlify/functions/api.mjs"; import { memoryStores } from "./test-api.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "dist");
 const env = { ADMIN_PASSWORD: process.env.ADMIN_PASSWORD ?? "test-password-123", SESSION_SECRET: "dev-secret-0123456789abcdef" };
-const handle = createHandler({ getStore: memoryStores(), env: (k) => env[k], sleep: async () => {} });
+const handle = createHandler({ getStore: memoryStores(), env: (k) => env[k], sleep: async () => {}, fetchImpl: process.env.FAKE_GEO ? async (u) => new Response(JSON.stringify(/prince/i.test(decodeURIComponent(u)) ? [{ display_name: "x", address: { house_number: "917", road: "South Prince Street", city: "Lancaster", "ISO3166-2-lvl4": "US-PA", postcode: "17603" } }] : []), { status: 200 }) : undefined });
 const types = { ".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".txt": "text/plain", ".xml": "application/xml" };
 http.createServer(async (q, s) => {
   const u = new URL(q.url, "http://localhost:8788");
