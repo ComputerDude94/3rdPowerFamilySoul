@@ -207,10 +207,14 @@
         const payload = { name: data.name, email: data.email, phone: data.phone || "—", "event date": pretty(data.date), "event type": data.type, venue: data.venue || "—", "start time & length": data.time || "—", "details & song requests": data.message || "—",
           _subject: `Booking request: ${data.name} — ${pretty(data.date)}`, _template: "table", _captcha: "false", _replyto: data.email };
         if (data.email && data.email.toLowerCase() !== "eyates717@comcast.net") payload._cc = data.email;
-        const r = await fetch(B.formEndpoint, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl.signal });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || j.success === "false" || j.success === false) throw new Error("send failed");
-        msg.className = "status ok"; msg.textContent = "Thank you! Your request was sent and a copy is on its way to your email. We'll be in touch soon."; form.reset(); show(0); $("send").disabled = false; clearTimeout(to); return;
+        // two copies: the email (FormSubmit) and the band's admin list (our own back end). Either one arriving is a success.
+        const mail = fetch(B.formEndpoint, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: ctrl.signal })
+          .then(async (r) => { const j = await r.json().catch(() => ({})); return r.ok && j.success !== "false" && j.success !== false; }).catch(() => false);
+        const list = fetch("/api/booking", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: data.name, email: data.email, phone: data.phone, date: data.date, type: data.type, venue: data.venue, time: data.time, message: data.message }), signal: ctrl.signal })
+          .then((r) => r.ok).catch(() => false);
+        const [mailOk, listOk] = await Promise.all([mail, list]);
+        if (!mailOk && !listOk) throw new Error("send failed");
+        msg.className = "status ok"; msg.textContent = mailOk ? "Thank you! Your request was sent and a copy is on its way to your email. We'll be in touch soon." : "Thank you! Your request was received. We'll be in touch soon."; form.reset(); show(0); $("send").disabled = false; clearTimeout(to); return;
       } catch (err) { clearTimeout(to); $("send").disabled = false; msg.className = "status bad"; msg.textContent = "We couldn't send that automatically — opening your email app instead…"; }
     }
     const body = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join("\n");

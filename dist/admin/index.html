@@ -31,14 +31,27 @@
       </header>
 
       <div class="tabs" role="tablist" aria-label="What to edit">
-        <button role="tab" id="t-shows" aria-controls="p-shows" aria-selected="true">Shows</button>
+        <button role="tab" id="t-requests" aria-controls="p-requests" aria-selected="true">Requests <span class="badge" id="rq-badge" hidden></span></button>
+        <button role="tab" id="t-shows" aria-controls="p-shows" aria-selected="false">Shows</button>
         <button role="tab" id="t-dates" aria-controls="p-dates" aria-selected="false">Booked dates</button>
         <button role="tab" id="t-photos" aria-controls="p-photos" aria-selected="false">Photos</button>
         <button role="tab" id="t-videos" aria-controls="p-videos" aria-selected="false">Videos</button>
       </div>
 
       <!-- SHOWS -->
-      <div id="p-shows" role="tabpanel" aria-labelledby="t-shows">
+      <!-- BOOKING REQUESTS -->
+      <div id="p-requests" role="tabpanel" aria-labelledby="t-requests">
+        <div class="card">
+          <h2>Booking requests <span class="count" id="rq-count"></span></h2>
+          <p class="help">Requests from the website's booking form also arrive in your email. <strong>Confirm</strong> marks the date as booked on the calendar right away. <strong>Decline</strong> or <strong>Reopen</strong> frees it again. Nothing is emailed to the customer from here, so reply from your own email.</p>
+          <p class="msg" id="rq-msg" role="status"></p>
+          <ul id="rq-list" class="reqs"></ul>
+          <p class="empty" id="rq-empty" hidden>No requests yet. They'll show up here when someone uses the booking form.</p>
+        </div>
+      </div>
+
+      <!-- SHOWS -->
+      <div id="p-shows" role="tabpanel" aria-labelledby="t-shows" hidden>
         <div class="card">
           <h2 id="show-form-title">Add a show</h2>
           <form id="show-form" class="grid">

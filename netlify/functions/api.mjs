@@ -6,11 +6,14 @@
 //   POST /api/upload       (auth, raw image body)  -> {src}
 //   GET  /api/img/<id>                             -> photo
 //   DELETE /api/img/<id>   (auth)                  -> remove a photo
+//   POST /api/booking                              -> public booking request (saved for the admin list)
+//   GET  /api/bookings     (auth)                  -> list booking requests
+//   PATCH/DELETE /api/bookings/<id> (auth)         -> confirm / decline / reopen / delete a request
 //   GET  /api/overrides.js                         -> small script the public site loads to apply edits
 // Setup: one Netlify environment variable, ADMIN_PASSWORD (you choose, 10+ characters; "Functions" scope). SESSION_SECRET is optional extra hardening.
 import { createHmac, createHash, timingSafeEqual, randomBytes } from "node:crypto";
 
-export const config = { path: ["/api/login", "/api/content", "/api/upload", "/api/img/*", "/api/overrides.js"] };
+export const config = { path: ["/api/login", "/api/content", "/api/upload", "/api/img/*", "/api/overrides.js", "/api/booking", "/api/bookings", "/api/bookings/*"] };
 
 const SEC = { "x-content-type-options": "nosniff", "referrer-policy": "same-origin" };
 const json = (obj, status = 200, extra = {}) =>
@@ -55,6 +58,19 @@ export function sanitize(input) {
   return out;
 }
 
+// ---- a booking request from the public form ----
+const EMAIL = /^[^\s@<>]{1,64}@[^\s@<>]{1,255}\.[A-Za-z]{2,}$/;
+export function cleanBooking(b, todayMs) {
+  if (!b || typeof b !== "object") throw new Error("Please fill in the form.");
+  const name = clip(b.name, 80), email = clip(b.email, 120), date = b.date;
+  if (!name) throw new Error("Please enter your name.");
+  if (!EMAIL.test(email)) throw new Error("Please enter a valid email address.");
+  if (!validDate(date)) throw new Error("Please choose a valid event date.");
+  if (new Date(date + "T23:59:59Z").getTime() < todayMs - 36 * 3600 * 1000) throw new Error("That date has already passed.");
+  return { name, email, phone: clip(b.phone, 40), date, type: clip(b.type, 60), venue: clip(b.venue, 120), time: clip(b.time, 80), message: clip(b.message, 1500).replace(/ {3,}/g, "  ") };
+}
+const STATUS = new Set(["new", "confirmed", "declined"]);
+
 const b64 = (buf) => Buffer.from(buf).toString("base64url");
 const unb64 = (s) => Buffer.from(s, "base64url");
 const sig = (secret, data) => createHmac("sha256", secret).update(data).digest();
@@ -80,9 +96,21 @@ export function createHandler({ getStore, env, now = () => Date.now(), sleep = (
     try { if (!sameStr(b64(sig(secret(), p)), s)) return false; return JSON.parse(unb64(p).toString()).exp > now(); } catch { return false; }
   };
 
+  // keep the website's "booked" dates in step with confirmed requests; never touches dates you added by hand elsewhere
+  async function syncBooked(date, ignoreId) {
+    const bookings = getStore("bookings"), content = getStore("content");
+    let keys = []; try { keys = (await bookings.list()).blobs.map((b) => b.key); } catch { keys = []; }
+    let confirmed = false; for (const k of keys) { if (k === ignoreId) continue; try { const v = await bookings.get(k, { type: "json" }); if (v && v.status === "confirmed" && v.date === date) confirmed = true; } catch { /* skip */ } }
+    let c = null; try { c = await content.get("site", { type: "json" }); } catch { c = null; }
+    c = c || {}; const set = new Set(Array.isArray(c.bookedDates) ? c.bookedDates : []);
+    if (confirmed) set.add(date); else set.delete(date);
+    c.bookedDates = [...set].sort(); await content.setJSON("site", c);
+    return { bookedDates: c.bookedDates };
+  }
+
   return async function handle(req) {
     const url = new URL(req.url); const path = url.pathname; const m = req.method;
-    const content = getStore("content"); const imgs = getStore("images"); const auth = getStore("auth");
+    const bookings = getStore("bookings"); const content = getStore("content"); const imgs = getStore("images"); const auth = getStore("auth");
 
     // ---- public: the small script that applies saved edits on the live site ----
     if (path === "/api/overrides.js" && m === "GET") {
@@ -98,6 +126,23 @@ export function createHandler({ getStore, env, now = () => Date.now(), sleep = (
       const id = path.slice(9); if (!/^[A-Za-z0-9_-]{8,64}$/.test(id)) return new Response("Not found", { status: 404, headers: SEC });
       const e = await imgs.getWithMetadata(id, { type: "arrayBuffer" }); if (!e) return new Response("Not found", { status: 404, headers: SEC });
       return new Response(e.data, { headers: { "content-type": e.metadata?.type || "image/jpeg", "cache-control": "public, max-age=31536000, immutable", "content-security-policy": "default-src 'none'; sandbox", ...SEC } });
+    }
+
+    // ---- public: booking request from the website form ----
+    if (path === "/api/booking" && m === "POST") {
+      let body; try { body = await req.json(); } catch { return json({ error: "bad_request", message: "Could not read that." }, 400); }
+      if (body && body._honey) return json({ ok: true }); // spam trap: pretend it worked
+      let clean; try { clean = cleanBooking(body, now()); } catch (e) { return json({ error: "invalid", message: e.message }, 400); }
+      const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for") || "unknown";
+      const key = "b-" + createHash("sha256").update(ip).digest("hex").slice(0, 24);
+      let recent = []; try { recent = ((await auth.get(key, { type: "json" })) || []).filter((t) => now() - t < 3600 * 1000); } catch { recent = []; }
+      if (recent.length >= 5) return json({ error: "slow_down", message: "Too many requests from this connection. Please call or email us instead." }, 429);
+      let count = 0; try { count = (await bookings.list()).blobs.length; } catch { count = 0; }
+      if (count >= 500) return json({ error: "full", message: "We can't take online requests right now. Please call or email us." }, 503);
+      const id = now().toString(36).padStart(9, "0") + "-" + b64(randomBytes(5));
+      await bookings.setJSON(id, { id, ...clean, status: "new", created: now() });
+      try { recent.push(now()); await auth.setJSON(key, recent); } catch { /* ignore */ }
+      return json({ ok: true });
     }
 
     // ---- login ----
@@ -117,7 +162,7 @@ export function createHandler({ getStore, env, now = () => Date.now(), sleep = (
     }
 
     // ---- everything below needs a valid login ----
-    const needsAuth = (path === "/api/content" && (m === "PUT" || m === "DELETE")) || (path === "/api/upload" && m === "POST") || (path.startsWith("/api/img/") && m === "DELETE");
+    const needsAuth = (path === "/api/content" && (m === "PUT" || m === "DELETE")) || (path === "/api/upload" && m === "POST") || (path.startsWith("/api/img/") && m === "DELETE") || path === "/api/bookings" || path.startsWith("/api/bookings/");
     if (needsAuth && !authed(req)) return json({ error: "unauthorized", message: "Please sign in again." }, 401);
 
     if (path === "/api/content" && m === "PUT") {
@@ -135,6 +180,23 @@ export function createHandler({ getStore, env, now = () => Date.now(), sleep = (
     }
     if (path.startsWith("/api/img/") && m === "DELETE") {
       const id = path.slice(9); if (/^[A-Za-z0-9_-]{8,64}$/.test(id)) await imgs.delete(id); return json({ ok: true });
+    }
+    if (path === "/api/bookings" && m === "GET") {
+      let keys = []; try { keys = (await bookings.list()).blobs.map((b) => b.key); } catch { keys = []; }
+      const items = []; for (const k of keys) { try { const v = await bookings.get(k, { type: "json" }); if (v) items.push(v); } catch { /* skip */ } }
+      items.sort((a, b) => (b.created || 0) - (a.created || 0)); return json({ bookings: items });
+    }
+    if (path.startsWith("/api/bookings/") && (m === "PATCH" || m === "DELETE")) {
+      const id = path.slice(14); if (!/^[A-Za-z0-9_-]{8,40}$/.test(id)) return json({ error: "not_found" }, 404);
+      const rec = await bookings.get(id, { type: "json" }); if (!rec) return json({ error: "not_found", message: "That request no longer exists." }, 404);
+      if (m === "DELETE") {
+        const wasConfirmed = rec.status === "confirmed"; await bookings.delete(id);
+        return json({ ok: true, ...(wasConfirmed ? await syncBooked(rec.date, id) : {}) });
+      }
+      let body; try { body = await req.json(); } catch { return json({ error: "bad_request", message: "Could not read that." }, 400); }
+      if (!STATUS.has(body?.status)) return json({ error: "invalid", message: "Unknown status." }, 400);
+      rec.status = body.status; await bookings.setJSON(id, rec);
+      return json({ ok: true, booking: rec, ...(await syncBooked(rec.date, null)) });
     }
     return json({ error: "not_found" }, 404);
   };

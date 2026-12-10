@@ -24,7 +24,7 @@
 
   // ---------- sign in / out ----------
   function show(which) { $("login").hidden = which !== "login"; $("editor").hidden = which !== "editor"; if (which !== "editor") $("savebar").hidden = true; }
-  function signOut(msg) { token = ""; sessionStorage.removeItem("tp_token"); data = null; setDirty(false); show("login"); $("login-msg").className = "msg" + (msg ? " bad" : ""); $("login-msg").textContent = msg || ""; $("pw").value = ""; $("pw").focus(); }
+  function signOut(msg) { token = ""; sessionStorage.removeItem("tp_token"); data = null; requests = []; setDirty(false); show("login"); $("login-msg").className = "msg" + (msg ? " bad" : ""); $("login-msg").textContent = msg || ""; $("pw").value = ""; $("pw").focus(); }
   $("pw-toggle").addEventListener("click", () => { const t = $("pw").type === "password"; $("pw").type = t ? "text" : "password"; $("pw-toggle").textContent = t ? "Hide" : "Show"; });
   $("login-form").addEventListener("submit", async (e) => {
     e.preventDefault(); const b = $("login-btn"); b.disabled = true; $("login-msg").className = "msg"; $("login-msg").textContent = "Signing in…";
@@ -44,16 +44,50 @@
     const pick = (k, d) => (Array.isArray(saved[k]) ? saved[k] : d);
     data = JSON.parse(JSON.stringify({ shows: pick("shows", base.shows || []), bookedDates: pick("bookedDates", base.bookedDates || []), photos: pick("photos", base.photos || []), videos: pick("videos", base.videos || []) }));
     data.shows.forEach((s) => { s.start = s.start || ""; s.end = s.end || ""; s.city = s.city || ""; s.address = s.address || ""; s.note = s.note || ""; });
-    renderAll(); setDirty(false); $("savebar").hidden = true;
+    renderAll(); setDirty(false); $("savebar").hidden = true; loadRequests();
   }
 
+  // ---------- booking requests ----------
+  let requests = [];
+  async function loadRequests() { try { requests = (await api("GET", "/api/bookings")).bookings || []; $("rq-msg").textContent = ""; } catch (e) { if (e.message === "expired") return; $("rq-msg").className = "msg bad"; $("rq-msg").textContent = "Couldn't load requests: " + e.message; } renderRequests(); }
+  const CLASH = (r) => (data ? data.shows.filter((s) => s.date === r.date).map((s) => s.venue) : []);
+  function reqRow(r) {
+    const clash = CLASH(r), taken = r.status !== "confirmed" && data && data.bookedDates.includes(r.date);
+    const warn = r.status === "confirmed" ? "" : clash.length ? `<p class="warn">⚠ You already play ${esc(clash.join(", "))} on this date.</p>` : taken ? `<p class="warn">⚠ This date is already marked booked.</p>` : "";
+    const facts = [["Event", [r.type, r.venue].filter(Boolean).join(" · ")], ["Start & length", r.time], ["Phone", r.phone ? `<a href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}">${esc(r.phone)}</a>` : ""]].filter((f) => f[1]).map((f) => `<span><b>${f[0]}:</b> ${f[0] === "Phone" ? f[1] : esc(f[1])}</span>`).join("");
+    const btns = r.status === "confirmed" ? `<button type="button" class="ghost" data-rq="new" data-id="${esc(r.id)}">Reopen date</button>` : `<button type="button" class="btn" data-rq="confirmed" data-id="${esc(r.id)}">Confirm &amp; block date</button>${r.status === "declined" ? "" : `<button type="button" class="ghost" data-rq="declined" data-id="${esc(r.id)}">Decline</button>`}`;
+    const subj = encodeURIComponent("Your booking request: " + pretty(r.date));
+    return `<li class="req st-${esc(r.status)}"><div class="req-top"><div><strong>${esc(r.name)}</strong> <span class="pill ${esc(r.status)}">${r.status === "new" ? "New" : r.status === "confirmed" ? "Confirmed" : "Declined"}</span><div class="req-date">${esc(pretty(r.date))}</div></div><small>Received ${esc(new Date(r.created).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }))}</small></div><div class="req-facts">${facts}</div>${r.message ? `<p class="req-msg">${esc(r.message)}</p>` : ""}${warn}<div class="row-actions">${btns}<a class="ghost linkbtn" href="mailto:${esc(r.email)}?subject=${subj}">Reply by email</a><button type="button" class="ghost danger" data-rq-del="${esc(r.id)}" aria-label="Delete request from ${esc(r.name)}">Delete</button></div></li>`;
+  }
+  function renderRequests() {
+    const order = { new: 0, confirmed: 1, declined: 2 }; const L = requests.slice().sort((a, b) => order[a.status] - order[b.status] || b.created - a.created);
+    $("rq-list").innerHTML = L.map(reqRow).join(""); $("rq-empty").hidden = L.length > 0;
+    const n = requests.filter((r) => r.status === "new").length; $("rq-badge").hidden = !n; $("rq-badge").textContent = n; $("rq-count").textContent = L.length ? `(${L.length})` : "";
+  }
+  $("p-requests").addEventListener("click", async (e) => {
+    const st = e.target.closest("[data-rq]"), del = e.target.closest("[data-rq-del]"); const msg = $("rq-msg"); msg.className = "msg";
+    try {
+      if (st) {
+        const r = requests.find((x) => x.id === st.dataset.id); st.disabled = true;
+        const out = await api("PATCH", "/api/bookings/" + encodeURIComponent(st.dataset.id), { status: st.dataset.rq });
+        r.status = out.booking.status; if (data && out.bookedDates) { data.bookedDates = out.bookedDates.slice(); renderDates(); }
+        msg.className = "msg ok"; msg.textContent = r.status === "confirmed" ? `${pretty(r.date)} is now blocked on the website calendar ✓` : r.status === "declined" ? "Declined. The date is open again." : "Reopened. The date is open again.";
+      } else if (del) {
+        const r = requests.find((x) => x.id === del.dataset.rqDel); if (!confirm(`Delete the request from ${r.name}? ${r.status === "confirmed" ? "Its date will be opened again." : ""}`)) return;
+        const out = await api("DELETE", "/api/bookings/" + encodeURIComponent(r.id)); requests = requests.filter((x) => x.id !== r.id);
+        if (data && out.bookedDates) { data.bookedDates = out.bookedDates.slice(); renderDates(); } msg.className = "msg ok"; msg.textContent = "Deleted.";
+      } else return;
+    } catch (err) { if (err.message === "expired") return; msg.className = "msg bad"; msg.textContent = err.message; }
+    renderRequests();
+  });
+
   // ---------- tabs ----------
-  const tabs = ["shows", "dates", "photos", "videos"];
+  const tabs = ["requests", "shows", "dates", "photos", "videos"];
   tabs.forEach((t) => $("t-" + t).addEventListener("click", () => { tabs.forEach((x) => { $("t-" + x).setAttribute("aria-selected", x === t); $("p-" + x).hidden = x !== t; }); }));
-  $("t-shows").parentElement.addEventListener("keydown", (e) => { if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return; const cur = tabs.findIndex((t) => $("t-" + t).getAttribute("aria-selected") === "true"); const nx = (cur + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; $("t-" + tabs[nx]).click(); $("t-" + tabs[nx]).focus(); });
+  $("t-requests").parentElement.addEventListener("keydown", (e) => { if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return; const cur = tabs.findIndex((t) => $("t-" + t).getAttribute("aria-selected") === "true"); const nx = (cur + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length; $("t-" + tabs[nx]).click(); $("t-" + tabs[nx]).focus(); });
 
   // ---------- render ----------
-  function renderAll() { renderShows(); renderDates(); renderPhotos(); renderVideos(); }
+  function renderAll() { renderRequests(); renderShows(); renderDates(); renderPhotos(); renderVideos(); }
   const sortShows = () => data.shows.sort((a, b) => (a.date + (a.start || "")).localeCompare(b.date + (b.start || "")));
   function showRow(s, i, past) {
     const sub = [s.time || range(s.start, s.end), [s.city].filter(Boolean).join(""), s.note].filter(Boolean).join(" · ");

@@ -12,6 +12,7 @@ export function memoryStores() {
       async set(k, d, o = {}) { m.set(k, { data: d, metadata: o.metadata }); },
       async setJSON(k, v) { m.set(k, { data: JSON.stringify(v) }); },
       async delete(k) { m.delete(k); },
+      async list() { return { blobs: [...m.keys()].map((key) => ({ key })) }; },
     };
   };
 }
@@ -66,4 +67,30 @@ assert.equal((await call(h, "PUT", "/api/content", { body: { photos: [{ src, alt
 assert.equal((await call(h, "DELETE", src, { token })).status, 200); assert.equal((await call(h, "GET", src)).status, 404); ok("photo can be deleted");
 assert.equal((await call(h, "DELETE", "/api/content", { token })).status, 200); assert.deepEqual(await (await call(h, "GET", "/api/content")).json(), {}); ok("revert to original works");
 assert.equal(sniffImage(Buffer.from("GIF89a-------------")), null); ok("only JPG/PNG/WebP recognised");
+
+// ---- booking requests ----
+const hb = mk(); const tk = (await (await login(hb)).json()).token;
+const req1 = { name: "Pat Smith", email: "pat@example.com", phone: "717-555-0100", date: "2027-06-12", type: "Weddings & Receptions", venue: "Barn", time: "7pm", message: "<b>Hi</b> we love funk" };
+assert.equal((await call(hb, "POST", "/api/booking", { body: req1, ip: "9.9.9.1" })).status, 200); ok("public booking request accepted");
+assert.equal((await call(hb, "POST", "/api/booking", { body: { ...req1, email: "nope" }, ip: "9.9.9.2" })).status, 400); ok("bad email refused");
+assert.equal((await call(hb, "POST", "/api/booking", { body: { ...req1, date: "2027-02-31" }, ip: "9.9.9.2" })).status, 400); ok("impossible date refused");
+assert.equal((await call(hb, "POST", "/api/booking", { body: { ...req1, name: "" }, ip: "9.9.9.2" })).status, 400); ok("missing name refused");
+assert.equal((await call(hb, "POST", "/api/booking", { body: { ...req1, _honey: "x" }, ip: "9.9.9.3" })).status, 200); ok("spam trap pretends to succeed");
+assert.equal((await call(hb, "GET", "/api/bookings")).status, 401); ok("list needs login");
+assert.equal((await call(hb, "PATCH", "/api/bookings/abcdefgh1", { body: { status: "confirmed" } })).status, 401); ok("confirming needs login");
+let list = (await (await call(hb, "GET", "/api/bookings", { token: tk })).json()).bookings;
+assert.equal(list.length, 1); assert.equal(list[0].status, "new"); assert.equal(list[0].message, "<b>Hi</b> we love funk"); ok("only the real request was stored (stored as plain text)");
+const bid = list[0].id;
+let r = await (await call(hb, "PATCH", "/api/bookings/" + bid, { body: { status: "confirmed" }, token: tk })).json();
+assert.deepEqual(r.bookedDates, ["2027-06-12"]); assert.deepEqual((await (await call(hb, "GET", "/api/content")).json()).bookedDates, ["2027-06-12"]); ok("confirming blocks the date on the site");
+assert.equal((await (await call(hb, "GET", "/api/overrides.js")).text()).includes("2027-06-12"), true); ok("public script carries the booked date");
+r = await (await call(hb, "PATCH", "/api/bookings/" + bid, { body: { status: "declined" }, token: tk })).json();
+assert.deepEqual(r.bookedDates, []); ok("declining reopens the date");
+assert.equal((await call(hb, "PATCH", "/api/bookings/" + bid, { body: { status: "bogus" }, token: tk })).status, 400); ok("unknown status refused");
+await call(hb, "PATCH", "/api/bookings/" + bid, { body: { status: "confirmed" }, token: tk });
+assert.equal((await call(hb, "DELETE", "/api/bookings/" + bid, { token: tk })).status, 200);
+assert.deepEqual((await (await call(hb, "GET", "/api/content")).json()).bookedDates, []); assert.equal((await (await call(hb, "GET", "/api/bookings", { token: tk })).json()).bookings.length, 0); ok("deleting a confirmed request frees its date");
+assert.equal((await call(hb, "PATCH", "/api/bookings/nothere-123", { body: { status: "new" }, token: tk })).status, 404); ok("missing request gives 404");
+for (let i = 0; i < 5; i++) await call(hb, "POST", "/api/booking", { body: req1, ip: "7.7.7.7" });
+assert.equal((await call(hb, "POST", "/api/booking", { body: req1, ip: "7.7.7.7" })).status, 429); ok("one connection can't flood requests (limit 5/hour)");
 console.log(`\nAll ${n} checks passed.`);
