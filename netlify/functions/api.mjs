@@ -7,7 +7,7 @@
 //   GET  /api/img/<id>                             -> photo
 //   DELETE /api/img/<id>   (auth)                  -> remove a photo
 //   GET  /api/overrides.js                         -> small script the public site loads to apply edits
-// Secrets (Netlify environment variables, "Functions" scope): ADMIN_PASSWORD (you choose), SESSION_SECRET (random).
+// Setup: one Netlify environment variable, ADMIN_PASSWORD (you choose, 10+ characters; "Functions" scope). SESSION_SECRET is optional extra hardening.
 import { createHmac, createHash, timingSafeEqual, randomBytes } from "node:crypto";
 
 export const config = { path: ["/api/login", "/api/content", "/api/upload", "/api/img/*", "/api/overrides.js"] };
@@ -70,8 +70,8 @@ export function sniffImage(buf) {
 
 export function createHandler({ getStore, env, now = () => Date.now(), sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const password = () => env("ADMIN_PASSWORD") || "";
-  const secret = () => (env("SESSION_SECRET") || "") + "|" + password();
-  const configured = () => password().length >= 10 && (env("SESSION_SECRET") || "").length >= 16;
+  const secret = () => "tp-admin-v1|" + (env("SESSION_SECRET") || "") + "|" + password();
+  const configured = () => password().length >= 10;
   const makeToken = () => { const p = b64(JSON.stringify({ exp: now() + 12 * 3600 * 1000, n: b64(randomBytes(6)) })); return p + "." + b64(sig(secret(), p)); };
   const authed = (req) => {
     if (!configured()) return false;
@@ -142,7 +142,14 @@ export function createHandler({ getStore, env, now = () => Date.now(), sleep = (
 
 // ---- production entry: Netlify supplies the storage ----
 export default async (req) => {
-  const { getStore } = await import("@netlify/blobs");
-  const handler = createHandler({ getStore: (name) => getStore({ name, consistency: "strong" }), env: (k) => Netlify.env.get(k) });
-  return handler(req);
+  const isScript = new URL(req.url).pathname === "/api/overrides.js";
+  try {
+    const { getStore } = await import("@netlify/blobs");
+    const handler = createHandler({ getStore: (name) => getStore({ name, consistency: "strong" }), env: (k) => Netlify.env.get(k) });
+    return await handler(req);
+  } catch (err) {
+    console.error("admin api error:", err && err.message);
+    if (isScript) return new Response("", { headers: { "content-type": "application/javascript; charset=utf-8", "cache-control": "no-store" } });
+    return json({ error: "server", message: "Something went wrong on the server. Please try again." }, 500);
+  }
 };

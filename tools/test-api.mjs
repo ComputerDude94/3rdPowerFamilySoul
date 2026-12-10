@@ -28,7 +28,8 @@ const h = mk();
 assert.equal((await login(h, "wrong")).status, 401); ok("wrong password rejected");
 const good = await login(h); assert.equal(good.status, 200); const { token } = await good.json(); assert.ok(token); ok("correct password gives a token");
 assert.equal((await login(mk({}), "anything")).status, 503); ok("login disabled until a password is set");
-assert.equal((await login(mk({ ADMIN_PASSWORD: "short", SESSION_SECRET: "x".repeat(32) }), "short")).status, 503); ok("too-short password refused");
+assert.equal((await login(mk({ ADMIN_PASSWORD: "short" }), "short")).status, 503); ok("too-short password refused");
+const only = mk({ ADMIN_PASSWORD: "just-the-password-1" }); const t1 = await (await login(only, "just-the-password-1")).json(); assert.ok(t1.token); assert.equal((await call(only, "PUT", "/api/content", { body: { shows: [] }, token: t1.token })).status, 200); ok("works with only ADMIN_PASSWORD set (no second secret)");
 // --- lockout after repeated failures ---
 const hl = mk(); for (let i = 0; i < 8; i++) await login(hl, "nope", "9.9.9.9");
 assert.equal((await login(hl, ENV.ADMIN_PASSWORD, "9.9.9.9")).status, 429); ok("locks out after 8 wrong tries");

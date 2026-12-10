@@ -31,7 +31,7 @@
     try { const r = await api("POST", "/api/login", { password: $("pw").value }); token = r.token; sessionStorage.setItem("tp_token", token); $("pw").value = ""; await start(); }
     catch (err) {
       $("login-msg").className = "msg bad"; $("login-msg").textContent = err.message;
-      if (err.code === "not_configured") { $("setup-help").hidden = false; $("setup-help").innerHTML = "<strong>One-time setup needed:</strong> in Netlify, open this site → <em>Site configuration → Environment variables</em> and add <code>ADMIN_PASSWORD</code> (at least 10 characters) with the <em>Functions</em> scope ticked. Then redeploy and refresh this page."; }
+      if (err.code === "not_configured") { $("setup-help").hidden = false; $("setup-help").innerHTML = "<strong>One-time setup needed:</strong> in Netlify, open this site → <em>Site configuration → Environment variables</em> and add <code>ADMIN_PASSWORD</code> (a password you choose, at least 10 characters) with the <em>Functions</em> scope ticked. Then trigger a new deploy and refresh this page."; }
     } finally { b.disabled = false; }
   });
   $("logout").addEventListener("click", () => { if (dirty && !confirm("You have unsaved changes. Sign out anyway?")) return; signOut(""); });
