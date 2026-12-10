@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Builds the Cloudflare Worker (tools/out/worker.js) that serves the site.
 Usage: python3 tools/build.py [--no-snapshot]
-Env:   SITE_URL  public address of the site (default: the workers.dev address)
+Env:   SITE_URL  public address of the site (default: https://3rdpowersoul.com/)
 """
 import os, sys, json, base64, hashlib, subprocess, re, datetime
 from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'tools', 'out'); os.makedirs(OUT, exist_ok=True)
 os.chdir(ROOT)
-SITE = os.environ.get('SITE_URL', 'https://3rd-power-family-soul.thetoptenfotography.workers.dev/')
+SITE = os.environ.get('SITE_URL', 'https://3rdpowersoul.com/')
 OLD = 'https://3rd-power-family-soul.thetoptenfotography.workers.dev/'
 USE_SNAP = '--no-snapshot' not in sys.argv and os.path.exists(os.path.join(OUT, 'snapshot.json'))
 

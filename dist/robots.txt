@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
-Sitemap: https://3rd-power-family-soul.thetoptenfotography.workers.dev/sitemap.xml
+Sitemap: https://3rdpowersoul.com/sitemap.xml
