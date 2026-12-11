@@ -40,7 +40,7 @@ window.BAND = {
     { name: "Derrick Wright", nick: "Biszbeatz", role: "Drums", photo: "images/headshot-derrick.jpg",
       bio: "BiszBeatz is definitely “on the one,” bringing that feel-good flavor that only lives deep in the pocket. It's not an exact science, but when it happens, everyone knows it. Teaming up with his bassist and choosing his moments, he gives the music a magical new groove — sustaining, inspiring and downright funky. His roots began in the Church of God in Christ (COGIC), where there was no shortage of talent, and he was greatly influenced by greats like Billy Cobham and Buddy Rich.",
       quote: "" },
-    { name: "Bill Leporte", nick: "Dollar", role: "Keyboards", photo: "images/headshot-bill.jpg", video: "YeJzHs0a6GE",
+    { name: "Bill Leporte", nick: "Dollar", role: "Keyboards", photo: "images/headshot-bill.jpg",
       bio: "“Dollar Bill” is charismatic and energetic — a New York native with what it takes to rock the house.",
       quote: "" }
   ],
